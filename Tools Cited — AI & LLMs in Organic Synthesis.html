@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>Tools Cited — AI &amp; LLMs in Organic Synthesis</title>
+<style>
+  :root {
+    --ink: #2b2733;
+    --muted: #77717f;
+    --accent: #6d4aff;
+    --accent-soft: #efeaff;
+    --bg: #ffffff;
+    --border: #e7e3ee;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    height: 100%;
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+  .stage {
+    position: relative;
+    height: 100dvh;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+  }
+  .eyebrow {
+    position: absolute;
+    top: 28px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .card {
+    position: relative;
+    z-index: 2;
+    width: min(420px, 86vw);
+    padding: 40px 30px 34px;
+    text-align: center;
+    opacity: 1;
+    transition: opacity 180ms ease;
+  }
+  .card.fade { opacity: 0; }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 999px;
+    padding: 5px 14px;
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-size: 26px;
+    margin: 0 0 14px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  p.desc {
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: var(--muted);
+    margin: 0 0 22px;
+  }
+  .cited {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 26px;
+  }
+  a.visit {
+    display: inline-block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--accent);
+    padding: 11px 22px;
+    border-radius: 10px;
+    text-decoration: none;
+  }
+  a.visit:active { opacity: 0.85; }
+
+  .zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    z-index: 1;
+  }
+  .zone.left { left: 0; }
+  .zone.right { right: 0; }
+
+  .chevron {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--border);
+    font-size: 22px;
+    pointer-events: none;
+  }
+  .chevron.left { left: 14px; }
+  .chevron.right { right: 14px; }
+
+  .dots {
+    position: absolute;
+    bottom: 30px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+  }
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--border);
+  }
+  .dot.active { background: var(--accent); }
+</style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="eyebrow">Tools Cited &middot; AI &amp; LLMs in Organic Synthesis</div>
+    <span class="chevron left">&#8249;</span>
+    <span class="chevron right">&#8250;</span>
+
+    <div class="card" id="card">
+      <div class="badge" id="badge"></div>
+      <h1 id="title"></h1>
+      <p class="desc" id="desc"></p>
+      <div class="cited" id="cited"></div>
+      <a class="visit" id="link" href="#" target="_blank" rel="noopener">Visit tool &rarr;</a>
+    </div>
+
+    <div class="zone left" id="zoneLeft"></div>
+    <div class="zone right" id="zoneRight"></div>
+
+    <div class="dots" id="dots"></div>
+  </div>
+
+  <script>
+    const tools = [
+      {
+        badge: "Retrosynthesis & reasoning",
+        title: "ChemCrow",
+        desc: "An open-source framework that pairs a large language model with 18 expert chemistry tools, letting it plan multi-step syntheses, check reagent availability, and reason through reactions.",
+        cited: "Cited as: Empel & Koenigs (2023)",
+        url: "https://github.com/ur-whitelab/chemcrow-public"
+      },
+      {
+        badge: "Machine learning toolkit",
+        title: "DeepChem",
+        desc: "An open-source deep learning library built for chemistry, used to train models that predict reaction outcomes and help optimize experimental conditions.",
+        cited: "Cited as: Wu et al. (2018)",
+        url: "https://deepchem.io/"
+      },
+      {
+        badge: "Reaction prediction",
+        title: "IBM RXN for Chemistry",
+        desc: "IBM's AI platform for predicting chemical reactions and planning retrosynthesis routes, used to suggest viable synthesis pathways for a target compound.",
+        cited: "Cited as: IBM Research (n.d.)",
+        url: "https://rxn.app.accelerate.science/rxn/"
+      }
+    ];
+
+    let index = 0;
+    const card = document.getElementById("card");
+    const badge = document.getElementById("badge");
+    const title = document.getElementById("title");
+    const desc = document.getElementById("desc");
+    const cited = document.getElementById("cited");
+    const link = document.getElementById("link");
+    const dotsEl = document.getElementById("dots");
+
+    function renderDots() {
+      dotsEl.innerHTML = "";
+      tools.forEach((_, i) => {
+        const d = document.createElement("div");
+        d.className = "dot" + (i === index ? " active" : "");
+        dotsEl.appendChild(d);
+      });
+    }
+
+    function paint() {
+      const t = tools[index];
+      badge.textContent = t.badge;
+      title.textContent = t.title;
+      desc.textContent = t.desc;
+      cited.textContent = t.cited;
+      link.href = t.url;
+      renderDots();
+    }
+
+    function show(newIndex) {
+      card.classList.add("fade");
+      setTimeout(() => {
+        index = (newIndex + tools.length) % tools.length;
+        paint();
+        card.classList.remove("fade");
+      }, 140);
+    }
+
+    document.getElementById("zoneRight").addEventListener("click", () => show(index + 1));
+    document.getElementById("zoneLeft").addEventListener("click", () => show(index - 1));
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") show(index + 1);
+      if (e.key === "ArrowLeft") show(index - 1);
+    });
+
+    paint();
+  </script>
+</body>
+</html>
